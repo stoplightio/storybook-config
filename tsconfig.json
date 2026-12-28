@@ -3,5 +3,6 @@
   // target all ts files
   "include": [
     "."
-  ]
+  ],
+  "exclude": ["node_modules", "dist", "coverage"]
 }
