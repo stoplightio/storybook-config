@@ -1,7 +1,7 @@
 const path = require('path');
 const webpack = require('webpack');
 const PackageImporter = require('node-sass-package-importer');
-const inliner = require('sass-inline-svg');
+const inliner = require('@geakstr/sass-inline-svg');
 
 const cwd = process.cwd();
 
@@ -13,6 +13,12 @@ module.exports = ({ config }: any) => {
   config.context = cwd;
   config.mode = 'development';
   config.resolve.alias['@project/stories'] = require.resolve(path.join(cwd, 'src', '__stories__', 'index.ts'), { paths: [cwd] });
+
+  for (const rule of config.module.rules) {
+    if (rule.test instanceof RegExp && rule.test.toString() === String(/\.css$/) && rule.sideEffects === true) {
+      rule.exclude = [rule.exclude, path.resolve(cwd, 'src')].filter(Boolean);
+    }
+  }
 
   config.plugins.push(
     new webpack.DefinePlugin({
@@ -51,11 +57,13 @@ module.exports = ({ config }: any) => {
       {
         loader: require.resolve('postcss-loader'),
         options: {
-          plugins: [
-            require('autoprefixer')({
-              env: 'last 2 Chrome versions, last 2 Firefox versions, last 1 Safari version',
-            }),
-          ],
+          postcssOptions: {
+            plugins: [
+              require('autoprefixer')({
+                env: 'last 2 Chrome versions, last 2 Firefox versions, last 1 Safari version',
+              }),
+            ],
+          },
         },
       },
     ],
@@ -92,22 +100,25 @@ module.exports = ({ config }: any) => {
       {
         loader: require.resolve('postcss-loader'),
         options: {
-          plugins: [
-            require('postcss-import'),
-            require('autoprefixer')({
-              env: 'last 2 Chrome versions, last 2 Firefox versions, last 1 Safari version',
-            }),
-          ],
+          postcssOptions: {
+            plugins: [
+              require('postcss-import'),
+              require('autoprefixer')({
+                env: 'last 2 Chrome versions, last 2 Firefox versions, last 1 Safari version',
+              }),
+            ],
+          },
         },
       },
       'resolve-url-loader',
       {
         loader: require.resolve('sass-loader'),
         options: {
+          sourceMap: true,
           sassOptions: {
             importer: [PackageImporter()],
             functions: {
-              'svg-icon': svgIconFunc,
+              'svg-icon($path, $selectors: null)': svgIconFunc,
             },
           }
         },

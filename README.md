@@ -31,7 +31,41 @@ yarn add --dev @stoplight/storybook-config
 
 Please refer to UI-Kit repo for an actual usage.
 
+#### Storybook 6 and webpack 5
+
+This version requires Node.js 18.12 or later, React 16.8 or 17, and Storybook's
+webpack 5 builder.
+In the consuming project's `.storybook/main.js`, set:
+
+```js
+module.exports = {
+  core: { builder: 'webpack5' },
+  // Keep the project's existing stories, addons and webpack configuration.
+};
+```
+
+The `webpack-dev-middleware` 7.4.6 resolution in this repository is not inherited
+by consumers. Yarn Classic projects must also add the following to their root
+`package.json` and reinstall dependencies:
+
+```json
+{
+  "resolutions": {
+    "webpack-dev-middleware": "7.4.6"
+  }
+}
+```
+
+Do not use the webpack 4 builder with that resolution. The deprecated
+`@storybook/addon-options` dependency is no longer included; configure Storybook
+using its `options` parameter instead. Review the
+[Storybook migration guide](https://github.com/storybookjs/storybook/blob/v6.5.16/MIGRATION.md)
+when upgrading an existing project.
+
 ### Contributing
+
+Run `yarn storybook` to start the local configuration example on port 9001.
+The command builds the shared configuration before starting Storybook.
 
 1. Clone repo.
 2. Create / checkout `feature/{name}`, `chore/{name}`, or `fix/{name}` branch.
