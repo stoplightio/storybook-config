@@ -67,6 +67,10 @@ when upgrading an existing project.
 Run `yarn storybook` to start the local configuration example on port 9001.
 The command builds the shared configuration before starting Storybook.
 
+Run `yarn test` for the test suite, `yarn test.prod` for coverage,
+`yarn test.update` to update snapshots, or `yarn test.watch` for watch mode.
+Run `yarn test.middleware` for the middleware regression test alone.
+
 1. Clone repo.
 2. Create / checkout `feature/{name}`, `chore/{name}`, or `fix/{name}` branch.
 3. Install deps: `yarn`.
